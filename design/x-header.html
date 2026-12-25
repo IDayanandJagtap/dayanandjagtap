@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!--
+  X (Twitter) header, 1500 × 500. Not served by the site (lives outside public/).
+  Render:  chrome --headless=new --screenshot=x-header.png --window-size=1500,500 --hide-scrollbars x-header.html
+  Safe zones: the avatar covers roughly the bottom-left 380 × 200 px on desktop; mobile trims ~60 px top and bottom.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Plus+Jakarta+Sans:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #0d1117;
+        --orange: #f97316;
+        --text: #f5efe6;
+        --muted: rgba(245, 239, 230, 0.62);
+        --line: rgba(245, 239, 230, 0.10);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1500px; height: 500px; overflow: hidden; background: var(--bg); }
+    body {
+        position: relative;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: var(--text);
+        background:
+            radial-gradient(620px 420px at 8% 0%, rgba(249, 115, 22, 0.30), transparent 70%),
+            radial-gradient(520px 380px at 100% 100%, rgba(168, 85, 247, 0.12), transparent 70%),
+            var(--bg);
+    }
+    /* faint grid */
+    body::before {
+        content: "";
+        position: absolute; inset: 0;
+        background-image:
+            linear-gradient(var(--line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 50px 50px;
+        mask-image: linear-gradient(90deg, rgba(0,0,0,0.5), transparent 60%);
+        opacity: 0.5;
+    }
+
+    /* queue lanes: jobs claimed (orange), skipped because locked (outlined), waiting (muted) */
+    .lanes { position: absolute; left: 70px; top: 78px; display: grid; gap: 14px; }
+    .lane { display: flex; gap: 10px; align-items: center; }
+    .lane .label {
+        width: 58px; font: 500 13px "JetBrains Mono", monospace; color: var(--muted);
+    }
+    .job { width: 34px; height: 22px; border-radius: 6px; background: rgba(245, 239, 230, 0.10); }
+    .job.claimed { background: var(--orange); box-shadow: 0 0 18px rgba(249, 115, 22, 0.55); }
+    .job.locked { background: transparent; border: 1.5px dashed rgba(249, 115, 22, 0.75); }
+    .job.done { background: rgba(245, 239, 230, 0.28); }
+
+    .copy {
+        position: absolute; right: 90px; top: 78px; width: 860px; text-align: right;
+    }
+    .eyebrow {
+        font: 700 15px "JetBrains Mono", monospace; letter-spacing: 0.22em;
+        color: var(--orange); text-transform: uppercase; margin-bottom: 18px;
+    }
+    h1 {
+        font: 800 68px/1.04 "Outfit", sans-serif; letter-spacing: -0.03em;
+    }
+    h1 span { color: var(--orange); }
+    .code {
+        display: inline-block; margin-top: 26px; padding: 12px 18px;
+        font: 500 22px "JetBrains Mono", monospace; color: var(--text);
+        background: rgba(18, 23, 33, 0.9); border: 1px solid var(--line); border-radius: 12px;
+    }
+    .code b { color: var(--orange); font-weight: 700; }
+    .sub {
+        margin-top: 18px; font-size: 20px; color: var(--muted);
+    }
+    .sig {
+        position: absolute; right: 90px; bottom: 76px;
+        font: 600 18px "Outfit", sans-serif; color: var(--muted); letter-spacing: 0.01em;
+    }
+    .sig strong { color: var(--text); }
+</style>
+</head>
+<body>
+    <div class="lanes" aria-hidden="true">
+        <div class="lane"><span class="label">w1</span><i class="job done"></i><i class="job done"></i><i class="job claimed"></i><i class="job"></i><i class="job"></i><i class="job"></i></div>
+        <div class="lane"><span class="label">w2</span><i class="job done"></i><i class="job locked"></i><i class="job claimed"></i><i class="job"></i><i class="job"></i></div>
+        <div class="lane"><span class="label">w3</span><i class="job done"></i><i class="job done"></i><i class="job done"></i><i class="job locked"></i><i class="job claimed"></i><i class="job"></i></div>
+        <div class="lane"><span class="label">w4</span><i class="job locked"></i><i class="job locked"></i><i class="job claimed"></i><i class="job"></i></div>
+    </div>
+
+    <div class="copy">
+        <p class="eyebrow">Building in public</p>
+        <h1>A job queue on<br><span>plain Postgres.</span></h1>
+        <p class="code">SELECT … FOR UPDATE <b>SKIP LOCKED</b></p>
+        <p class="sub">leases · retries · idempotency · every number measured</p>
+    </div>
+
+    <p class="sig"><strong>Backend engineer</strong> · AI pipelines · distributed systems · performance · dayanandjagtap.vercel.app</p>
+</body>
+</html>
