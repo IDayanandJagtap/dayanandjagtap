@@ -28,6 +28,14 @@ export const Home = () => {
                     <Link href="#case-studies" className="home-btn secondary-btn">
                         Read the case studies
                     </Link>
+                    <a
+                        href="/Dayanand-Jagtap-Resume.pdf"
+                        className="home-btn secondary-btn"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Resume (PDF)
+                    </a>
                 </div>
                 <div className="hero-metrics">
                     {heroMetrics.map((metric) => (

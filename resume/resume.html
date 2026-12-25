@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+  One-page resume. Not served by the site (lives outside public/).
+  Render: chrome --headless=new --no-pdf-header-footer --print-to-pdf=../public/Dayanand-Jagtap-Resume.pdf resume.html
+  Single column, real text, standard headings: parses cleanly in applicant tracking systems.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dayanand Jagtap — Resume</title>
+<style>
+    @page { size: A4; margin: 13mm 15mm; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #1a1a1a; }
+    h1 { font-size: 20pt; font-weight: 700; letter-spacing: -0.01em; }
+    .title { font-size: 11pt; color: #c2410c; font-weight: 600; margin-top: 1px; }
+    .contact { margin-top: 4px; color: #444; }
+    .contact a { color: #444; text-decoration: none; }
+    h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: 0.08em; color: #c2410c;
+         border-bottom: 1px solid #e5e5e5; padding-bottom: 2px; margin: 11px 0 5px; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .company { font-weight: 700; font-size: 10.4pt; }
+    .role { font-weight: 600; margin-top: 5px; }
+    .muted { color: #555; }
+    ul { margin: 2px 0 0 15px; }
+    li { margin: 1.6px 0; }
+    p.summary { margin-top: 1px; }
+    .skills div { margin: 1.5px 0; }
+    .skills b { font-weight: 600; }
+</style>
+</head>
+<body>
+    <h1>Dayanand Jagtap</h1>
+    <div class="title">Software Engineer</div>
+    <div class="contact">
+        Pune, India · <a href="mailto:idayanandjagtap@gmail.com">idayanandjagtap@gmail.com</a> · +91 77570 02303 ·
+        <a href="https://dayanandjagtap.vercel.app">dayanandjagtap.vercel.app</a> ·
+        <a href="https://www.linkedin.com/in/idayanandjagtap">linkedin.com/in/idayanandjagtap</a> ·
+        <a href="https://github.com/IDayanandJagtap">github.com/IDayanandJagtap</a>
+    </div>
+
+    <h2>Summary</h2>
+    <p class="summary">
+        Software engineer who designs and builds the backend and cloud systems behind an AI platform. One of its early
+        engineers: took work directly from the CTO, grew into owning the backend, ran its Azure infrastructure on my own
+        until a dedicated team took over, and led a team through a customer delivery. Strongest in distributed
+        processing, performance, identity and security.
+    </p>
+
+    <h2>Experience</h2>
+    <div class="row"><span class="company">Viridium</span><span class="muted">Pune, India · May 2024 – Present</span></div>
+
+    <div class="row role"><span>Software Engineer</span><span class="muted">Nov 2024 – Present</span></div>
+    <ul>
+        <li>Led the migration of a live Flask service to a fully async FastAPI service with the strangler-fig pattern, plus query and data-shape work: p95 latency 1 min 45 s → 8 s, p99 2 min 30 s → 41 s, largest hierarchy load ~2 min → under 6 s.</li>
+        <li>Designed and built a two-stage LLM analysis pipeline: one agent infers a product's likely composition, a second screens it against regulatory lists in parallel. Content-hash caching pays each item's model cost once.</li>
+        <li>Own the engine that rolls compliance results up multi-level product hierarchies. Diagnosed a v1 redelivery loop consuming ~75% of worker time and designed v2: invalidation inside the writer's transaction, a lock-free dispatcher, a CI-gated concurrency test and a flag-gated rollout with a v1-vs-v2 diff harness.</li>
+        <li>Diagnosed database pool starvation: of ~977 worker-hours, ~946 were spent waiting for a connection and ~25 running SQL. Drove the move to session-per-unit-of-work instead of adding a message broker.</li>
+        <li>Built Microsoft Entra ID single sign-on alongside the existing Keycloak identity server, with per-customer databases, storage and key vaults behind one tenant-scoped, role-checked request context.</li>
+        <li>Ran the Azure infrastructure on my own until a dedicated team took over: passwordless service-to-service auth with managed identities (a fresh token per database connection), private endpoints, network-level fixes and CI/CD on private self-hosted runners. Deployed the platform into a customer's own Azure with their team.</li>
+        <li>Owned the security program ahead of penetration testing across the Python, Java and web codebases: runtime security testing, code scanning, SQL injection and CSRF fixes, CSP and security headers, path-traversal and file-source validation, Java 11 → 17. Later closed 76 of 78 dependency alerts.</li>
+        <li>Led a team of three engineers through a customer delivery: planned workstreams and the interfaces between them. About 700 code reviews; own the scaling roadmap (~5k → 100k+ products).</li>
+    </ul>
+
+    <div class="row role"><span>Software Engineering Intern</span><span class="muted">May 2024 – Oct 2024</span></div>
+    <ul>
+        <li>Designed a document-collection scraper and built it with three other interns; extended it with verification, skip and retry logic, and moved it to background async processing.</li>
+        <li>Built the UI for an async-first document analysis system and helped design its backend triggers. Offered a full-time role after ~5 months.</li>
+    </ul>
+
+    <h2>Case studies</h2>
+    <p>Design write-ups at <a href="https://dayanandjagtap.vercel.app">dayanandjagtap.vercel.app</a>: sync → async migration · idempotent AI batch pipeline · incremental workflow orchestration · passwordless service identity · security program across three stacks · tenant isolation.</p>
+
+    <h2>Skills</h2>
+    <div class="skills">
+        <div><b>Backend &amp; data:</b> Python, FastAPI, asyncio, PostgreSQL, SQLAlchemy, Alembic, Redis, REST APIs</div>
+        <div><b>Cloud &amp; delivery:</b> Microsoft Azure (AKS, App Service, Service Bus, Private Link, Managed Identity, Entra ID), GitHub Actions, Docker</div>
+        <div><b>AI:</b> LLM pipelines, LangGraph, prompt-based workflows</div>
+        <div><b>Also:</b> TypeScript, React, Java, Keycloak, application security</div>
+    </div>
+
+    <h2>Education</h2>
+    <div class="row"><span><b>MSc Computer Science</b> · MES Abasaheb Garware College, Pune (Savitribai Phule Pune University)</span><span class="muted">2024 – 2026</span></div>
+    <div class="row"><span><b>BSc Computer Science</b> · MES Abasaheb Garware College, Pune (Savitribai Phule Pune University)</span><span class="muted">2021 – 2024</span></div>
+</body>
+</html>
