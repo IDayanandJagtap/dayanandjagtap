@@ -27,7 +27,7 @@ export const experience = [
                     "Led the migration of a live Flask service to a single fully async FastAPI service using the strangler-fig pattern, plus query and data-shape tuning: p95 latency 1 min 45 s → 8 s, p99 2 min 30 s → 41 s, largest hierarchy load ~2 min → under 6 s.",
                     "Run the platform's Azure infrastructure hands-on: passwordless service-to-service auth with managed identities and short-lived tokens, private endpoints and network-level fixes, and CI/CD on self-hosted runners with no public network access. Worked with a customer's team to stand the platform up inside their own Azure.",
                     "Owned the security program ahead of penetration testing across the Python API, Java app and UI: runtime security testing and code scanning, SQL injection and CSRF fixes, security headers and CSP, path-traversal and file-source validation, hardened sessions, and a Java 11 → 17 upgrade.",
-                    "Lead a four-engineer team: plan monthly workstreams and the interfaces between them, review the team's designs and pull requests, and own the platform scaling roadmap (~5k → 100k+ products).",
+                    "Led a team of three engineers through a customer delivery: planned monthly workstreams and the interfaces between them, reviewed the team's designs and pull requests, and own the platform scaling roadmap (~5k → 100k+ products).",
                 ],
                 stack: [
                     "Python",
