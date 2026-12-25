@@ -5,11 +5,11 @@
 const allCaseStudies = [
     {
         slug: "multi-tenant-auth-spine",
-        title: "A multi-tenant authentication & authorization spine",
+        title: "One authentication & authorization path for every customer",
         eyebrow: "Identity & access",
         summary:
             "Dual-provider identity with role-based access, scoped per tenant — so a request is authenticated, tenant-bound, and authorized before it ever reaches business logic.",
-        tags: ["OAuth 2.0 / JWT", "RBAC", "Multi-tenancy"],
+        tags: ["OAuth 2.0 / JWT", "RBAC", "Tenant isolation"],
         readTime: "8 min read",
         role: "Backend & systems engineering",
         lead:
@@ -103,10 +103,10 @@ const allCaseStudies = [
     {
         slug: "tenant-aware-config-routing",
         title: "Tenant-aware configuration routing",
-        eyebrow: "Multi-tenant isolation",
+        eyebrow: "Tenant isolation",
         summary:
             "The same stateless service handles many customers, yet every config read resolves to the caller's tenant — and secrets stay in the vault, never beside plaintext config.",
-        tags: ["Multi-tenancy", "Secret management", "Context routing"],
+        tags: ["Tenant isolation", "Secret management", "Context routing"],
         readTime: "7 min read",
         role: "Backend & systems engineering",
         lead:

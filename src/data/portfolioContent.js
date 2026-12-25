@@ -14,7 +14,7 @@ export const experience = [
         start: "2024-05",
         period: "May 2024 – Present",
         summary:
-            "Backend engineering for a multi-tenant AI platform for product compliance data.",
+            "Backend engineering for an AI platform that analyses product compliance data.",
         roles: [
             {
                 title: "Software Engineer",
@@ -23,7 +23,7 @@ export const experience = [
                     "Designed and built a two-stage LLM analysis pipeline: one agent infers an item's likely composition, a second screens it against batches of regulatory lists in parallel. Results are cached by content hash, so each item's LLM cost is paid once and re-runs skip unchanged data.",
                     "Scoped where an LLM belongs in rule evaluation: the model handles only fuzzy, free-text conditions, while arithmetic, validity and roll-ups stay deterministic code and verdicts get human confirmation.",
                     "Own the evaluation engine that rolls results up a multi-level product hierarchy. Diagnosed v1 (a redelivery loop burning ~75% of worker time, 1 in 332 workflow runs completing) and designed v2: invalidation inside the writer's transaction, a lock-free dispatcher, race-free parent promotion gated by a concurrency test in CI, and a flag-gated rollout with a v1-vs-v2 diff harness.",
-                    "Designed the multi-tenant architecture (tenant-routing middleware, level-wise hierarchical configuration, per-tenant data stores on shared compute) and built Microsoft Entra ID authentication alongside the existing identity server, so both resolve to one tenant-scoped, role-checked request context.",
+                    "Designed tenant routing and data isolation: per-customer databases, storage and key vaults behind shared services, with level-wise hierarchical configuration. Built Microsoft Entra ID authentication alongside the existing identity server, so both resolve to one customer-scoped, role-checked request context.",
                     "Led the migration of a live Flask service to a single fully async FastAPI service using the strangler-fig pattern, plus query and data-shape tuning: p95 latency 1 min 45 s → 8 s, p99 2 min 30 s → 41 s, largest hierarchy load ~2 min → under 6 s.",
                     "Lead a four-engineer team: plan monthly workstreams and the interfaces between them, review the team's designs and pull requests, and own the platform scaling roadmap (~5k → 100k+ products).",
                 ],
