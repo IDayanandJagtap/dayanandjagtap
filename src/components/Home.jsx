@@ -13,7 +13,7 @@ export const Home = () => {
         <section className="home section-shell" id="home">
             <div className="home-copy reveal-up">
                 <p className="eyebrow">
-                    Backend engineer at Viridium · systems thinker
+                    Platform engineer at Viridium · systems thinker
                 </p>
                 <h1 className="hero-headline-delayed">{heroHeadline}</h1>
                 <p className="home-description">

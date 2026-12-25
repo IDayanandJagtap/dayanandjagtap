@@ -14,7 +14,7 @@ export const experience = [
         start: "2024-05",
         period: "May 2024 – Present",
         summary:
-            "Backend engineering for an AI platform that analyses product compliance data.",
+            "Platform engineering for an AI product that analyses product compliance data: services, data and the cloud they run on.",
         roles: [
             {
                 title: "Software Engineer",
@@ -25,13 +25,15 @@ export const experience = [
                     "Own the evaluation engine that rolls results up a multi-level product hierarchy. Diagnosed v1 (a redelivery loop burning ~75% of worker time, 1 in 332 workflow runs completing) and designed v2: invalidation inside the writer's transaction, a lock-free dispatcher, race-free parent promotion gated by a concurrency test in CI, and a flag-gated rollout with a v1-vs-v2 diff harness.",
                     "Designed tenant routing and data isolation: per-customer databases, storage and key vaults behind shared services, with level-wise hierarchical configuration. Built Microsoft Entra ID authentication alongside the existing identity server, so both resolve to one customer-scoped, role-checked request context.",
                     "Led the migration of a live Flask service to a single fully async FastAPI service using the strangler-fig pattern, plus query and data-shape tuning: p95 latency 1 min 45 s → 8 s, p99 2 min 30 s → 41 s, largest hierarchy load ~2 min → under 6 s.",
+                    "Run the platform's Azure infrastructure hands-on, from private endpoints to network-level fixes. Set up the team's CI/CD with required code review and code-scanning checks, and worked with a customer's team to stand our platform up inside their own Azure.",
                     "Lead a four-engineer team: plan monthly workstreams and the interfaces between them, review the team's designs and pull requests, and own the platform scaling roadmap (~5k → 100k+ products).",
                 ],
                 stack: [
                     "Python",
                     "async FastAPI",
                     "PostgreSQL + Alembic",
-                    "Azure (AKS, Service Bus)",
+                    "Azure (AKS, Service Bus, Private Link)",
+                    "CI/CD + code scanning",
                     "Redis",
                     "LangGraph",
                     "pytest",
@@ -99,7 +101,7 @@ export const luminaSteps = [
 export const thinkingSignals = [
     "Distributed systems",
     "Cloud architecture",
-    "Backend engineering",
+    "Platform engineering",
     "Database design",
     "Product direction",
     "System design",
@@ -153,7 +155,7 @@ export const executionAreas = [
 ];
 
 export const executionRoadmap = [
-    "Backend Engineer",
+    "Platform Engineer",
     "Systems Engineer",
     "Tech Lead",
     "CTO trajectory",
