@@ -14,7 +14,7 @@ export const experience = [
         start: "2024-05",
         period: "May 2024 – Present",
         summary:
-            "Platform engineering for an AI product that analyses product compliance data: services, data and the cloud they run on.",
+            "Software engineering for an AI product that analyses product compliance data: services, data and the cloud they run on.",
         roles: [
             {
                 title: "Software Engineer",
@@ -159,7 +159,7 @@ export const executionAreas = [
 ];
 
 export const executionRoadmap = [
-    "Platform Engineer",
+    "Software Engineer",
     "Systems Engineer",
     "Tech Lead",
     "CTO trajectory",
