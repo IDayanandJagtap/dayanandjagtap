@@ -11,6 +11,13 @@
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
+/* Six studies: a clean 3 × 2 on wide screens instead of a ragged 4 + 2. */
+@media screen and (min-width: 960px) {
+    .case-study-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 .case-study-card {
     display: flex;
     flex-direction: column;
@@ -99,81 +106,10 @@
     font-size: 0.8rem;
 }
 
-.project-lowerBlock {
-    margin-top: 1.8rem;
-}
-
-.project-content {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-.content-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 24px;
-    background: var(--surfaceColor);
-    border: 1px solid var(--borderColor);
-    box-shadow: 0 20px 40px var(--shadowColor);
-    transition: transform 0.22s ease, border-color 0.22s ease;
-}
-
-.content-cardImage {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-}
-
-.content-cardText {
-    padding: 1rem 1rem 1.15rem;
-}
-
-.content-cardText h3 {
-    font-family: var(--font-heading), sans-serif;
-    color: var(--textColor);
-    margin-bottom: 0.35rem;
-}
-
-.content-cardText p {
+.case-study-position {
     color: var(--mutedColor);
-    line-height: 1.65;
-    font-size: 0.95rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
 }
-
-.content-cardLink {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.36));
-    opacity: 0;
-    transition: opacity 0.22s ease;
-}
-
-.content-cardLink a {
-    width: 2.7rem;
-    height: 2.7rem;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(15, 23, 42, 0.72);
-}
-
-.content-cardLink a svg {
-    fill: #fff;
-}
-
-.content-card:hover {
-    transform: translateY(-6px);
-    border-color: rgba(255, 255, 255, 0.24);
-}
-
-.content-card:hover .content-cardLink {
-    opacity: 1;
-}
-

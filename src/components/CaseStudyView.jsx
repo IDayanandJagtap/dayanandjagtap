@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { Navbar } from "@/components/header/Navbar";
 import { useTheme } from "@/lib/useTheme";
 import { caseStudies } from "@/data/caseStudies";
@@ -10,17 +11,46 @@ import "@/styles/caseStudy.css";
 const CaseStudyView = ({ caseStudy }) => {
     const [theme, setTheme] = useTheme();
 
-    const others = caseStudies.filter((item) => item.slug !== caseStudy.slug);
+    const [progress, setProgress] = useState(0);
+
+    useEffect(() => {
+        const updateProgress = () => {
+            const scrollable =
+                document.documentElement.scrollHeight - window.innerHeight;
+            setProgress(scrollable > 0 ? window.scrollY / scrollable : 0);
+        };
+        updateProgress();
+        window.addEventListener("scroll", updateProgress, { passive: true });
+        window.addEventListener("resize", updateProgress);
+        return () => {
+            window.removeEventListener("scroll", updateProgress);
+            window.removeEventListener("resize", updateProgress);
+        };
+    }, []);
+
+    const currentIndex = caseStudies.findIndex(
+        (item) => item.slug === caseStudy.slug,
+    );
+    const nextIndex = (currentIndex + 1) % caseStudies.length;
+    const next = caseStudies[nextIndex];
+    const others = caseStudies.filter(
+        (item) => item.slug !== caseStudy.slug && item.slug !== next.slug,
+    );
 
     return (
         <main className={`portfolio-page theme-${theme}`}>
+            <div
+                className="case-study-progress"
+                style={{ transform: `scaleX(${progress})` }}
+                aria-hidden="true"
+            />
             <Navbar updateTheme={setTheme} theme={theme} linkBase="/" />
 
             <article className="case-study-page section-shell">
                 <nav className="case-study-breadcrumb" aria-label="Breadcrumb">
                     <Link href="/">Home</Link>
                     <span className="case-study-breadcrumb-sep">/</span>
-                    <Link href="/#systems">Case studies</Link>
+                    <Link href="/#case-studies">Case studies</Link>
                     <span className="case-study-breadcrumb-sep">/</span>
                     <span
                         className="case-study-breadcrumb-current"
@@ -92,11 +122,27 @@ const CaseStudyView = ({ caseStudy }) => {
                     information.
                 </div>
 
+                {next.slug !== caseStudy.slug && (
+                    <Link
+                        href={`/case-studies/${next.slug}`}
+                        className="case-study-next"
+                    >
+                        <p className="eyebrow">
+                            Up next · {nextIndex + 1} of {caseStudies.length}
+                        </p>
+                        <h3>{next.title}</h3>
+                        <p>{next.summary}</p>
+                        <span className="case-study-next-cta">
+                            Keep reading <FaArrowRight size={12} />
+                        </span>
+                    </Link>
+                )}
+
                 {others.length > 0 && (
                     <nav className="case-study-more">
                         <div className="case-study-more-head">
                             <h3>More case studies</h3>
-                            <Link href="/#systems" className="case-study-back">
+                            <Link href="/#case-studies" className="case-study-back">
                                 <FaArrowLeft size={11} /> Back to all
                             </Link>
                         </div>

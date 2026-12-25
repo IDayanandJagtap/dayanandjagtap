@@ -258,3 +258,60 @@
     font-weight: 700;
     font-size: 0.82rem;
 }
+
+/* Reading progress — fixed bar that fills as the reader scrolls. */
+.case-study-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--primaryColor);
+    transform-origin: left center;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+/* Up next — one primary continuation, above the secondary grid. */
+.case-study-next {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 2.5rem;
+    padding: 1.6rem 1.75rem;
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--primaryColor) 8%, var(--surfaceColor));
+    border: 1px solid color-mix(in srgb, var(--primaryColor) 35%, transparent);
+    transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.case-study-next:hover {
+    transform: translateY(-4px);
+    border-color: var(--primaryColor);
+}
+
+.case-study-next h3 {
+    font-family: var(--font-heading), sans-serif;
+    color: var(--textColor);
+    font-size: 1.35rem;
+}
+
+.case-study-next p:not(.eyebrow) {
+    color: var(--mutedColor);
+    line-height: 1.65;
+}
+
+.case-study-next-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--primaryColor);
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .case-study-next,
+    .case-study-next:hover {
+        transition: none;
+        transform: none;
+    }
+}

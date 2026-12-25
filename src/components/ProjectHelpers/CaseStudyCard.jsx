@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 
-export const CaseStudyCard = ({ caseStudy }) => {
+export const CaseStudyCard = ({ caseStudy, position, total }) => {
     return (
         <Link
             href={`/case-studies/${caseStudy.slug}`}
@@ -9,7 +9,12 @@ export const CaseStudyCard = ({ caseStudy }) => {
             aria-label={`Read the case study: ${caseStudy.title}`}
         >
             <div className="case-study-card-top">
-                <p className="case-study-domain">{caseStudy.eyebrow}</p>
+                {position && (
+                    <span className="case-study-position">
+                        {String(position).padStart(2, "0")} /{" "}
+                        {String(total).padStart(2, "0")}
+                    </span>
+                )}
                 {caseStudy.readTime && (
                     <span className="case-study-readtime">
                         {caseStudy.readTime}
@@ -17,6 +22,7 @@ export const CaseStudyCard = ({ caseStudy }) => {
                 )}
             </div>
 
+            <p className="case-study-domain">{caseStudy.eyebrow}</p>
             <h3>{caseStudy.title}</h3>
             <p className="case-study-summary">{caseStudy.summary}</p>
 
