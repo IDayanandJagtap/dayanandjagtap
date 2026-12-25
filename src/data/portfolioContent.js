@@ -14,7 +14,7 @@ export const experience = [
         start: "2024-05",
         period: "May 2024 – Present",
         summary:
-            "Software engineering for an AI product that analyses product compliance data: services, data and the cloud they run on.",
+            "One of the early engineers on an AI product that analyses product compliance data. From the start I took work directly from the CTO (the document scraper, performance, Entra ID sign-in, the evaluation pipeline) and grew into owning the backend.",
         roles: [
             {
                 title: "Software Engineer",
@@ -206,4 +206,4 @@ export const ctoTrajectory = [
     },
 ];
 
-export const footerSignal = "To become great that's what we strive for isn't it?";
+export const footerSignal = "To become great — that's what we strive for, isn't it?";
