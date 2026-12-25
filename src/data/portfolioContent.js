@@ -67,7 +67,7 @@ export const education = [
     {
         degree: "BSc Computer Science",
         school: "MES AGC, Pune",
-        period: "2022 – 2024",
+        period: "2021 – 2024",
     },
 ];
 
