@@ -362,6 +362,7 @@ const allCaseStudies = [
                 heading: "What async exposed",
                 body: [
                     "Async removes one bottleneck and reveals the next. Once requests stopped blocking workers, the database connection pool became the constraint. Telemetry showed tens of thousands of pool timeouts in a week (about 29k), and the root cause was a habit carried over from the sync code: a database session opened at the start of a unit of work and held across slow external calls, including AI calls that each took seconds.",
+                    "One measurement made it impossible to argue with: over the window I analysed, background workers spent about 977 hours in total, of which about 946 were spent waiting for a pool connection and only about 25 running SQL. The database wasn't slow; work was queuing for connections that other work was holding while it waited on something else.",
                     "The fix I chose is session-per-unit-of-work: open a session only when it's needed and release it the moment the query is done, never across an external call. A connection pooler is the next step on top of that, not a substitute for it.",
                     "There was pressure to add a new message broker and task framework. I argued against it with numbers: the existing queue was running at a few messages per second against a limit in the thousands, and the database had plenty of connection headroom. The broker wasn't the bottleneck, so changing it would have added infrastructure without fixing anything.",
                 ],
@@ -546,15 +547,169 @@ const allCaseStudies = [
             "React / TypeScript",
         ],
     },
+    {
+        slug: "passwordless-service-identity",
+        title: "Services that prove who they are, with no passwords to leak",
+        eyebrow: "Cloud identity & security",
+        summary:
+            "Every service reached its database with a password kept in config. I moved service-to-service access to managed identities and short-lived tokens, then fixed the failures that only appear once tokens expire under a connection pool.",
+        tags: ["Managed identity", "Azure AD tokens", "Connection pooling"],
+        readTime: "7 min read",
+        role: "Started the effort, designed & built the connection layer",
+        lead:
+            "A password in config is a secret that can leak, has to be rotated, and gets copied into places nobody tracks. The goal was for services to authenticate as themselves: an app service asks Azure for a short-lived token with its managed identity and presents that to PostgreSQL instead of a password. Getting a token is one line. Keeping a pool of database connections healthy while those tokens expire every hour took the real engineering.",
+        sections: [
+            {
+                heading: "The problem",
+                body: [
+                    "Services talked to PostgreSQL with a username and password from configuration. That meant secrets in environment settings, rotation that nobody enjoyed, and a blast radius as wide as everywhere the config had been copied.",
+                    "Azure offers a better model. A service gets a managed identity, PostgreSQL trusts that identity, and at runtime the service asks for an access token scoped to the database. No secret is stored anywhere. The catch is that the token expires, roughly every hour, while a connection pool wants to keep connections open for much longer.",
+                ],
+            },
+            {
+                heading: "The obvious version, and why it breaks",
+                body: [
+                    "The first implementation did the obvious thing: fetch a token at start-up and put it in the connection string as the password. It works in a demo and fails in production about an hour later.",
+                    "A pool opens new connections whenever demand rises or an old connection is recycled. Every one of those new connections reused the token baked into the URL at start-up. Once that token expired, the next new connection was refused, and long-lived background workers were the first to fall over, because they were the ones still running an hour after start-up.",
+                ],
+            },
+            {
+                heading: "A fresh token for every new connection",
+                body: [
+                    "The fix is to stop treating the token as configuration and treat it as part of opening a connection:",
+                ],
+                list: [
+                    "Synchronous engines get a connection creator: a function the pool calls each time it opens a connection, which fetches a current token and connects with it.",
+                    "Async engines get the same behaviour through the driver's connect hook: the URL carries no password at all, and a fresh token is injected as the password on every new connection.",
+                    "Tokens come from a cached, self-refreshing credential, so asking for one on every connection is cheap. If a connection attempt still fails with an expired token, a forced refresh replaces the cached credential and fetches a genuinely new token.",
+                    "Connections are recycled well inside the token lifetime and checked with a ping before use, so a pool never hands out a connection the server has already dropped.",
+                ],
+            },
+            {
+                heading: "The bug that only async could produce",
+                body: [
+                    "After the service moved to async, token fetches started failing in the background worker with an error that a future was attached to a different event loop. The async credential opens an HTTP session on its first token fetch, and that session belongs to whichever event loop made the call. One credential was being shared by the request loop and the queue-worker loop, so whichever loop came second got a session it couldn't use.",
+                    "The fix was to give each running event loop its own credential, with its own token cache and session, on the same refresh schedule. It's a small change, but finding it meant understanding how the identity library, the HTTP client and the event loop own their resources, not just how to call get_token.",
+                ],
+            },
+            {
+                heading: "Migrations and one-off scripts",
+                body: [
+                    "Schema migrations and maintenance scripts were the last consumers of the old connection code. They don't need a pool at all: they run, do their work and exit. I gave them an engine with no pool that opens a fresh connection, with a fresh token, every time one is needed. That matches how the migration tool's own template works, and it removed pools that had to be set up at start-up and cleaned up at exit, including one that had been leaking connections on shutdown.",
+                ],
+            },
+            {
+                heading: "Local development without the cloud",
+                body: [
+                    "Engineers still need to run the service on a laptop against a local database. The connection layer decides at runtime: inside Azure, or with no password configured, it uses tokens; otherwise it falls back to a normal password. One code path, two environments, and no special cases scattered through the codebase.",
+                ],
+            },
+            {
+                heading: "Key decisions & tradeoffs",
+                list: [
+                    "Tokens fetched per connection, not per process → no connection ever outlives its credential, at the cost of a cached token lookup on each connect.",
+                    "Pool recycle shorter than the token lifetime, plus pre-ping → stale connections are replaced quietly instead of failing a request.",
+                    "One credential per event loop → correct async behaviour across the request and worker loops, with a few more credential objects in memory.",
+                    "No pool for migrations and scripts → simpler lifecycle and a fresh token per run, since throughput doesn't matter there.",
+                    "Runtime fallback to password auth locally → developer setup stays simple without weakening production.",
+                ],
+            },
+            {
+                heading: "Outcome",
+                body: [
+                    "Services reach PostgreSQL as themselves, with short-lived tokens, in deployed environments, including the databases provisioned for each customer. There's no database password to rotate or leak in those environments, and long-running workers no longer fall over an hour after start-up.",
+                    "The lesson I took: in cloud identity, getting the first token is the easy part. The work is in everything that lives longer than the token: pools, background workers, event loops and scripts.",
+                ],
+            },
+        ],
+        stack: [
+            "Azure managed identity",
+            "Azure AD / Entra ID tokens",
+            "PostgreSQL",
+            "SQLAlchemy pools",
+            "asyncio",
+            "Alembic",
+        ],
+    },
+    {
+        slug: "security-program-three-stacks",
+        title: "Owning a security program across three stacks",
+        eyebrow: "Application security",
+        summary:
+            "Ahead of penetration testing, I took ownership of making the platform secure across its Python API, Java application and web UI: runtime security testing, code-scanning fixes, injection and CSRF fixes, headers, input validation, and a CI pipeline that never leaves the environment open.",
+        tags: ["AppSec", "Penetration test readiness", "Secure CI/CD"],
+        readTime: "6 min read",
+        role: "Owned the program end to end",
+        lead:
+            "Early on I was handed the security work for a product about to be deployed for a customer and tested by security professionals. It spanned three codebases in two languages plus the pipeline that deploys them. Nobody else owned it, so the job was not one fix but a program: find what was weak, fix it at the right layer, and make sure it stayed fixed.",
+        sections: [
+            {
+                heading: "The problem",
+                body: [
+                    "The platform had grown feature first. A Python API, a Java application and a web UI each handled security in their own way, or not at all. Responses had no consistent security headers, some inputs reached the database or the file system with too little checking, and session cookies didn't carry the flags a reviewer would look for.",
+                    "With a customer deployment and penetration testing coming, the question wasn't whether issues existed. It was how to find them systematically, fix them without breaking a live product, and prove they were fixed.",
+                ],
+            },
+            {
+                heading: "Finding issues the systematic way",
+                body: [
+                    "I used two kinds of tooling. Static code scanning showed problems in the source, and I worked through its findings. I also onboarded a runtime security agent on both the Java application and the Python API. Runtime testing watches real requests as they flow through the code, so it reports issues that static scanning can't see, such as data from a request reaching a query or a file path.",
+                    "Package hygiene was part of it too: outdated dependencies were upgraded, including moving the Java application from Java 11 to 17, which the security fixes required.",
+                ],
+            },
+            {
+                heading: "Fixing at the right layer",
+                list: [
+                    "Injection: SQL injection paths were fixed so that request data never becomes part of a query, and API requests were validated against explicit schemas before reaching business logic.",
+                    "CSRF and sessions: session IDs come from a secure generator, and cookies are HttpOnly and SameSite, set once at the servlet level instead of in scattered places.",
+                    "Files: paths are joined safely to block path traversal, and files are fetched only from trusted hosts, so the service can't be pointed at arbitrary URLs.",
+                    "Headers: a consistent set of security headers and a content security policy on the API, the Java app and the UI, plus origin validation and explicit CORS rules. The policy was then tuned so legitimate features, like workers, blobs and the API docs, kept working.",
+                ],
+            },
+            {
+                heading: "A pipeline that never leaves the door open",
+                body: [
+                    "The integration tests needed to reach services that are normally private. The first pipeline opened public network access for the test run and closed it at the end, but a failed step could skip the close and leave the environment exposed.",
+                    "I changed the workflow so public access is disabled even when an earlier step fails, and reordered jobs so services are made reachable only immediately before the tests that need them. Later the pipeline moved to self-hosted runners inside the network, which removed the need to open public access at all.",
+                ],
+            },
+            {
+                heading: "Key decisions & tradeoffs",
+                list: [
+                    "Static and runtime scanning together → runtime testing catches data-flow issues static analysis misses, at the cost of running an agent in test environments.",
+                    "Fix at the framework or server level where possible (cookies, headers) → one place to get right instead of every endpoint.",
+                    "Allow-lists over block-lists for file sources and origins → new attack variants don't need new rules.",
+                    "Close-on-failure, then no public access at all → the pipeline's worst case stopped being an exposed environment.",
+                ],
+            },
+            {
+                heading: "Outcome",
+                body: [
+                    "The platform went into its customer deployment with consistent headers and policies across all three stacks, validated inputs, hardened sessions, runtime security monitoring in place and a pipeline that can't leave it exposed. The same habits carried forward: later I worked through a dependency-alert backlog, closing 76 of 78 alerts.",
+                    "The lesson I took: security work is mostly ownership. The individual fixes are well known; what was missing was one person making sure every layer was covered and stayed that way.",
+                ],
+            },
+        ],
+        stack: [
+            "Python",
+            "Java 17 / Tomcat",
+            "Runtime security testing (IAST)",
+            "Static code scanning",
+            "CSP & security headers",
+            "GitHub Actions",
+        ],
+    },
 ];
 
-// Display order: AI → evaluation orchestration → identity → config → async migration → leadership-heavy design.
+// Display order: AI → evaluation orchestration → identity → config → async migration → cloud identity → security → leadership-heavy design.
 const displayOrder = [
     "idempotent-ai-batch-pipeline",
     "incremental-workflow-orchestration",
     "multi-tenant-auth-spine",
     "tenant-aware-config-routing",
     "sync-to-async-migration",
+    "passwordless-service-identity",
+    "security-program-three-stacks",
     "confidence-rating-rollup",
 ];
 
