@@ -1,25 +1,90 @@
 export const navLinks = [
     { link: "#home", name: "Home" },
+    { link: "#experience", name: "Experience" },
+    { link: "#case-studies", name: "Case studies" },
     { link: "#thinking", name: "Thinking" },
-    { link: "#systems", name: "Systems" },
     { link: "#execution", name: "Execution" },
     { link: "#contact", name: "Contact" },
+];
+
+export const experience = [
+    {
+        company: "Viridium",
+        location: "Pune, India",
+        start: "2024-05",
+        period: "May 2024 – Present",
+        summary:
+            "Backend engineering for a multi-tenant AI platform for product compliance data.",
+        roles: [
+            {
+                title: "Software Engineer",
+                period: "Nov 2024 – Present",
+                bullets: [
+                    "Designed and built a two-stage LLM analysis pipeline: one agent infers an item's likely composition, a second screens it against batches of regulatory lists in parallel. Results are cached by content hash, so each item's LLM cost is paid once and re-runs skip unchanged data.",
+                    "Scoped where an LLM belongs in rule evaluation: the model handles only fuzzy, free-text conditions, while arithmetic, validity and roll-ups stay deterministic code and verdicts get human confirmation.",
+                    "Own the evaluation engine that rolls results up a multi-level product hierarchy. Diagnosed v1 (a redelivery loop burning ~75% of worker time, 1 in 332 workflow runs completing) and designed v2: invalidation inside the writer's transaction, a lock-free dispatcher, race-free parent promotion gated by a concurrency test in CI, and a flag-gated rollout with a v1-vs-v2 diff harness.",
+                    "Designed the multi-tenant architecture (tenant-routing middleware, level-wise hierarchical configuration, per-tenant data stores on shared compute) and built Microsoft Entra ID authentication alongside the existing identity server, so both resolve to one tenant-scoped, role-checked request context.",
+                    "Led the migration of a live Flask service to a single fully async FastAPI service using the strangler-fig pattern, plus query and data-shape tuning: p95 latency 1 min 45 s → 8 s, p99 2 min 30 s → 41 s, largest hierarchy load ~2 min → under 6 s.",
+                    "Lead a four-engineer team: plan monthly workstreams and the interfaces between them, review the team's designs and pull requests, and own the platform scaling roadmap (~5k → 100k+ products).",
+                ],
+                stack: [
+                    "Python",
+                    "async FastAPI",
+                    "PostgreSQL + Alembic",
+                    "Azure (AKS, Service Bus)",
+                    "Redis",
+                    "LangGraph",
+                    "pytest",
+                ],
+            },
+            {
+                title: "Software Engineering Intern",
+                period: "May 2024 – Oct 2024",
+                bullets: [
+                    "Built a web scraper for collecting source documents, with retries built in so transient failures didn't lose documents.",
+                    "Moved to full-stack work across UI and backend: supported experienced engineers on their tasks, then started owning features independently.",
+                ],
+                note: "Offered a full-time role after ~5 months, ahead of schedule, on performance.",
+            },
+        ],
+        caseStudies: [
+            "idempotent-ai-batch-pipeline",
+            "incremental-workflow-orchestration",
+            "multi-tenant-auth-spine",
+            "tenant-aware-config-routing",
+            "sync-to-async-migration",
+            "confidence-rating-rollup",
+        ],
+    },
+];
+
+export const education = [
+    {
+        degree: "MSc Computer Science",
+        school: "MES AGC, Pune",
+        period: "2024 – 2026",
+    },
+    {
+        degree: "BSc Computer Science",
+        school: "MES AGC, Pune",
+        period: "2022 – 2024",
+    },
 ];
 
 export const heroHeadline = "Building systems that scale, fail gracefully, and stay understandable.";
 
 export const heroMetrics = [
     {
-        value: "Failure-aware",
-        label: "I design systems that degrade gracefully under pressure.",
+        value: "−92% p95",
+        label: "API latency after leading a live sync → async migration.",
     },
     {
-        value: "Cloud + data",
-        label: "Architecture and data shape decisions drive implementation.",
+        value: "2 min → 6 s",
+        label: "Largest hierarchy load after query and data-shape tuning.",
     },
     {
-        value: "Calm execution",
-        label: "I optimize for clarity first, then speed, then polish.",
+        value: "1 LLM call",
+        label: "Per item, ever. Cached by content hash; re-runs skip unchanged data.",
     },
 ];
 
@@ -96,76 +161,42 @@ export const executionRoadmap = [
 
 export const ctoTrajectory = [
     {
-        stage: "CTO Mindset",
-        description: "Thinking in terms of leverage, impact, and long-term value.",
-        highlights: ["Product direction", "System design", "Engineering culture"],
-        years: "Future",
+        stage: "Curious Mind",
+        description:
+            "Learning, exploring, and building raw engineering instincts. Understanding how things work, not just how to use them.",
+        highlights: [],
+        years: "Before 2024",
         current: false,
-    },
-    {
-        stage: "System Leader",
-        description: "Not just solving problems, but defining direction.",
-        highlights: ["Multiple systems", "Multiple engineers", "Long-term architecture"],
-        years: "2026 - ?",
-        current: false,
-    },
-    {
-        stage: "Systems Thinker",
-        description: "Moving from writing code to understanding systems.",
-        highlights: ["Scale", "Failure", "Clarity"],
-        years: "2025 - Present",
-        current: true,
     },
     {
         stage: "Builder of Features",
         description:
             "Turning ideas into working systems. Owning end-to-end development from UI to backend.",
         highlights: [],
-        years: "2024 - 2025",
+        years: "2024 – 2025",
         current: false,
     },
     {
-        stage: "Curious Mind",
+        stage: "Systems Thinker",
         description:
-            "Learning, exploring, and building raw engineering instincts. Understanding how things work, not just how to use them.",
-        highlights: [],
-        years: "2003 - 2024",
+            "Designing systems end to end and guiding a small team through delivery.",
+        highlights: ["Scale", "Failure", "Clarity"],
+        years: "2025 – Present",
+        current: true,
+    },
+    {
+        stage: "System Leader",
+        description: "Not just solving problems, but defining direction.",
+        highlights: ["Multiple systems", "Multiple engineers", "Long-term architecture"],
+        years: "Next",
         current: false,
     },
-];
-
-export const selectedBuilds = [
     {
-        title: "Blogin",
-        description:
-            "Blog sharing platform built to let people publish and read posts in a focused UI.",
-        imageUrl: "/project/blogin-preview.png",
-        projectLink: "https://github.com/IDayanandJagtap/blogin-frontend",
-        websiteLink: "https://blogin-alpha.vercel.app/",
-    },
-    {
-        title: "PDF Manager",
-        description:
-            "Node.js and EJS project for handling PDF workflows with a simple operational flow.",
-        imageUrl: "/project/pdf-manager-preview.png",
-        projectLink: "https://github.com/IDayanandJagtap/Pdf---Manager",
-        websiteLink: null,
-    },
-    {
-        title: "Portfolio v2",
-        description:
-            "The current rebuild of my portfolio with a stronger systems-first voice.",
-        imageUrl: "/project/portfolio-preview.png",
-        projectLink: "https://github.com/IDayanandJagtap/dayanandjagtap",
-        websiteLink: null,
-    },
-    {
-        title: "Todo in TypeScript",
-        description:
-            "A small TypeScript build that focused on simple flow and clean execution.",
-        imageUrl: "/project/todo-preview.png",
-        projectLink: "https://github.com/IDayanandJagtap/Todo-In-Typescript",
-        websiteLink: "https://todo-in-typescript.vercel.app",
+        stage: "CTO Mindset",
+        description: "Thinking in terms of leverage, impact, and long-term value.",
+        highlights: ["Product direction", "System design", "Engineering culture"],
+        years: "Future",
+        current: false,
     },
 ];
 
