@@ -2,7 +2,7 @@
 // problem, the decisions, and the tradeoffs — without any organization-specific
 // domain detail or internal implementation names.
 
-export const caseStudies = [
+const allCaseStudies = [
     {
         slug: "multi-tenant-auth-spine",
         title: "A multi-tenant authentication & authorization spine",
@@ -315,7 +315,252 @@ export const caseStudies = [
             "Idempotent workflows",
         ],
     },
+    {
+        slug: "sync-to-async-migration",
+        title: "Moving a live service from sync to async, one layer at a time",
+        eyebrow: "Performance & architecture",
+        summary:
+            "A synchronous backend was slowing everyone down under load. I led its migration to a single fully async service with the strangler-fig pattern, then fixed what async exposed: p95 latency went from about 1 min 45 s to 8 s.",
+        tags: ["async / await", "Strangler fig", "PostgreSQL performance"],
+        readTime: "8 min read",
+        role: "Led design, migration plan & execution",
+        lead:
+            "One backend served every request, every background job and every long-running evaluation, and it was synchronous. Under real load, a heavy job could make the whole platform feel stuck: p95 latency sat around 1 min 45 s and p99 around 2 min 30 s. The goal was a service that stays responsive while heavy work runs, migrated without a big-bang rewrite of a system that had to keep running.",
+        sections: [
+            {
+                heading: "The problem",
+                body: [
+                    "The service was built on a synchronous web framework. Each request held a worker for its whole life, including every database call, every blob read and every call to an external AI service. A few slow calls were enough to exhaust the workers, and then fast requests queued behind slow ones.",
+                    "The background side made it worse. Long evaluations over large hierarchies ran in the same process family as user traffic. While they ran, other users effectively had to wait their turn, which was the opposite of what a multi-user platform needs.",
+                    "Rewriting from scratch wasn't an option: the service was in production, carried customer work every day, and had years of behaviour nobody had written down. The migration had to be incremental and reversible at every step.",
+                ],
+            },
+            {
+                heading: "Why strangler fig, not a rewrite",
+                body: [
+                    "I chose the strangler-fig pattern: stand up the async framework alongside the old one, move the system over a layer at a time, and delete the old path only when nothing calls it any more. Each step ships on its own and can be rolled back on its own.",
+                    "The cost is a period of living with two worlds. For a while there were sync and async versions of the same helper, explicit naming to tell them apart, and thread-pool bridges where async code still had to call something synchronous. I accepted that duplication deliberately, with a written end state: no sync code left, no bridges, no suffixes.",
+                ],
+            },
+            {
+                heading: "The order of migration",
+                body: [
+                    "Order mattered more than speed. Async only pays off when the whole call path is async: one blocking call deep in a helper stalls the event loop for every request on it. So I migrated from the bottom up:",
+                ],
+                list: [
+                    "Shared foundations first: caching and schedulers, so everything built on them could be async.",
+                    "Utilities and connectors next, including database access and blob storage. A file whose sync version was still in use moved to a legacy folder, so the new path stayed clean and the old one stayed findable.",
+                    "Background work after that: the workflow runner, the queue handler and the task-visibility controller, plus the database connector used by background jobs, which became async like the request-path one.",
+                    "Auth last among the core paths, with every step of the request lifecycle made async.",
+                    "Then the final sweep: remove the old framework entirely, drop the sync/async naming so the code is simply async, move configuration to the new app's start-up, and change the container start command.",
+                ],
+                bodyAfter: [
+                    "A few late steps depended on each other and would break if shipped separately, so I planned them as one change, with an explicit list of risks and how to test each one, instead of forcing them into artificial pieces.",
+                ],
+            },
+            {
+                heading: "What async exposed",
+                body: [
+                    "Async removes one bottleneck and reveals the next. Once requests stopped blocking workers, the database connection pool became the constraint. Telemetry showed tens of thousands of pool timeouts in a week (about 29k), and the root cause was a habit carried over from the sync code: a database session opened at the start of a unit of work and held across slow external calls, including AI calls that each took seconds.",
+                    "The fix I chose is session-per-unit-of-work: open a session only when it's needed and release it the moment the query is done, never across an external call. A connection pooler is the next step on top of that, not a substitute for it.",
+                    "There was pressure to add a new message broker and task framework. I argued against it with numbers: the existing queue was running at a few messages per second against a limit in the thousands, and the database had plenty of connection headroom. The broker wasn't the bottleneck, so changing it would have added infrastructure without fixing anything.",
+                ],
+            },
+            {
+                heading: "Changing the shape, not just the speed",
+                body: [
+                    "Some of the slowest paths weren't about sync at all. Loading a large hierarchy walked it recursively on every request. Making that recursion async would have made it slow concurrently. Instead the hierarchy is kept pre-expanded in a table, and reads become cursor-paginated pages over it.",
+                    "The largest hierarchy load went from about 2 minutes to under 6 seconds. On a test hierarchy of 211k edges, a tree page now takes about 6 ms and expanding a node about 2 ms. Users don't care how clever the recursion is: they care that the screen opens.",
+                ],
+            },
+            {
+                heading: "Bringing the team along",
+                body: [
+                    "A migration like this fails if only one person understands the new rules. I wrote a teaching document for the team on the async patterns: what must never block the event loop, how sessions are opened and released, how background work gets its context, and what to do when a library is still synchronous. Reviews then enforced the same rules on new code, so the codebase didn't drift back.",
+                ],
+            },
+            {
+                heading: "Key decisions & tradeoffs",
+                list: [
+                    "Strangler fig over a rewrite → every step shipped and could be reverted, at the cost of temporary sync/async duplication with a written end state.",
+                    "Bottom-up order → async reached the whole call path, because a single blocking call deep in a helper cancels the benefit.",
+                    "Session-per-unit-of-work before more infrastructure → targets pool starvation at its cause; a connection pooler comes after, not instead.",
+                    "No new broker → measured queue throughput far below its limit, so a broker swap would have added moving parts without removing the bottleneck.",
+                    "Change the data shape for the worst paths → a pre-expanded, paginated hierarchy instead of faster recursion.",
+                ],
+            },
+            {
+                heading: "Outcome",
+                body: [
+                    "One fully async service in production, with the old framework removed. Together with the query and data-shape work, platform p95 latency went from about 1 min 45 s to 8 s, p99 from about 2 min 30 s to 41 s, and p50 is around 1 s. Users can keep working while heavy evaluations run, which wasn't possible before.",
+                    "The lesson I took: async is a property of the whole call path, not of a framework. The framework swap was the easy part; holding a connection, a blocking call or a recursive load across that path was where the real latency lived.",
+                ],
+            },
+        ],
+        stack: [
+            "Python",
+            "FastAPI",
+            "asyncio",
+            "PostgreSQL",
+            "Connection pooling",
+            "Strangler-fig migration",
+        ],
+    },
+    {
+        slug: "confidence-rating-rollup",
+        title: "A confidence rating that rolls up a hierarchy",
+        eyebrow: "Data quality & provenance",
+        summary:
+            "Users couldn't tell how far to trust a value. I designed a 0-5 rating per value and a roll-up that carries it through a four-level hierarchy without letting an average hide the gaps — then ran the design, the build and the review across a team.",
+        tags: ["Data provenance", "Roll-up design", "Feature flags"],
+        readTime: "10 min read",
+        role: "Design, backend engineering & cross-team delivery",
+        lead:
+            "A platform held a four-level hierarchy where every leaf value came from somewhere different: a document, an AI extraction, a person typing it in, or a calculation. Users saw one number per field and no signal for how much to trust it. The goal was a rating they could read at a glance on any node, that was honest about gaps, and that the whole team had agreed on before it was built.",
+        sections: [
+            {
+                heading: "The problem",
+                body: [
+                    "Values reached the system by very different routes. Some were read straight from a supplied document. Some were filled in by an AI model with nothing behind them. Some were typed by a person, with or without evidence. Some were calculated from other values. On screen they all looked the same.",
+                    "That mattered because decisions were built on top of these values, and a decision made on an AI guess is not the same as one made on a reviewed document. Users needed to see trust, not just data — and they needed to see it at every level, from a single field up to a whole product, with a hint about what to fix first.",
+                    "The hard part wasn't scoring one value. It was deciding what a parent's rating should mean when its children are a mix of well-evidenced, guessed and missing — and making that answer reproducible, explainable and cheap to store.",
+                ],
+            },
+            {
+                heading: "The rating model",
+                body: [
+                    "Every value gets a rating from 0 to 5, derived from where it came from and whether a person has looked at it. The ladder is a small table of rules rather than code, so it can be versioned and changed without a rewrite:",
+                ],
+                list: [
+                    "0 — nothing is known.",
+                    "1 — an AI estimate with no evidence behind it.",
+                    "2 — typed by a person with no evidence, or an AI estimate a person has reviewed.",
+                    "3 — read from an attached document, not yet reviewed.",
+                    "4 — filled in by an AI model or a person while an attached document supports it.",
+                    "5 — reviewed by a person. Only a person raises a value to the top.",
+                ],
+            },
+            {
+                heading: "Rules that keep the ladder honest",
+                body: [
+                    "A few rules did most of the work. With no document behind a value, the rating can't pass 2, however many times it's reviewed — review can't create evidence. Two sources that disagree cap the value at 3 until someone resolves it. A calculated value takes the lowest rating among its inputs, so arithmetic can't launder a guess into a fact.",
+                    "Equally important were the rules about what a rating is not. Rolling up never changes a stored rating. A person's edit resets the review on that value. And a rating is always explainable from a short reason attached to the value.",
+                ],
+            },
+            {
+                heading: "Rolling up the hierarchy",
+                body: [
+                    "The natural idea is to average the children's ratings. It's also wrong. Imagine a child carrying 90% of the weight with everything at 4, and a child carrying the other 10% that is entirely AI-estimated. The average of their levels reads as a comfortable 4, but only 90% of the weight is actually backed by anything, so the honest answer is lower.",
+                    "So every node carries a profile instead of a single number: the share of its weight sitting at each rating from 0 to 5. A leaf builds its profile from its own values. A parent builds its profile as the weight-weighted sum of its children's profiles, with any unaccounted weight counted as 0. A parent consumes its child's profile, never its child's level.",
+                    "The level is then read from the profile with two independent questions. How much of the weight is backed by a document (coverage, with thresholds at 30%, 70% and 95%)? And how strong is that backing (the highest rating that 80% of the backed weight reaches)? The node's level is the lower of the two. A node reaches the top level only when every unit of its weight is at 5 and the children reconcile with the parent.",
+                ],
+            },
+            {
+                heading: "Storage: where a rating lives",
+                body: [
+                    "The first design put ratings as columns on the hierarchy rows, the way the rest of the node data lived. That fell apart on shared nodes. A part reused in many products would mean rewriting every ancestor row whenever it changed, and the same part's rating can't depend on its parent anyway: a node's rating depends only on its own subtree.",
+                    "I went through four storage shapes — columns on the hierarchy tables, a JSON block on the edge, a side table, then a dedicated pair of tables — and chose the last. One table sits beside the customer nodes and one beside the shared library, because the two live in different databases. Each row holds the level, the profile and the reason, plus the rule version and an effective-from / effective-to window, so exactly one row is current and history comes for free.",
+                    "The key is the node, with an optional hierarchy-edge id for the case where a rating legitimately depends on a single use, such as a weight that differs per usage. A node has exactly one rating: new kinds of property join that rating through the rule profile, never as a second rating column. And ratings are never put into materialized views, since they change on every save; reads join the current-row view instead.",
+                ],
+            },
+            {
+                heading: "Per-node, not global",
+                body: [
+                    "A global rating for the whole product would be easy to store and useless to act on. Users need to know which sub-assembly is dragging the score down. So every node has its own rating and a single \"why\" and \"next\": whether the limit comes from a child, an own property or an unexplained weight gap, and which one to fix first. Choosing that target is a weighted pass over the children in the same walk as the roll-up, so it costs one extra comparison per child.",
+                    "Because the hierarchy is a graph, not a tree, a shared node is rated once and memoised by id, and every later use is a lookup. A visited set guards against cycles. That made the roll-up cheaper, not slower.",
+                ],
+            },
+            {
+                heading: "Edits, reviews and how a rating moves",
+                body: [
+                    "Values already had a review flow for one family of properties, so I extended the same shape instead of inventing a second one. Every rated value carries its method, review status, a short reason and a history of who changed what.",
+                    "The rules for movement were decided up front. An edit needs a reason, re-rates the value from its new origin, and clears any earlier approval. An approved value stays editable, but goes back to needing approval. A suggestion accepted from an AI model is recorded as an AI-origin value, not as a person's typing. When the system recalculates a value after a related edit, it says so and re-opens any approval on it, so a stale approval can't survive its own inputs changing.",
+                    "The server owns every rating. The client only states what it did — typed, accepted a suggestion, asked for approval — and the server computes the result. That kept the interface thin and stopped the UI from carrying a second, divergent copy of the ladder.",
+                ],
+            },
+            {
+                heading: "Flag-gated rollout",
+                body: [
+                    "The whole feature sat behind one platform setting, readable from the environment for local work. With the flag off, stored data is byte-identical to before. The UI follows the flag the backend reports rather than guessing from the data, so the two can't disagree.",
+                    "Every hook into an existing flow fails open: if rating errors out, the save or ingestion still succeeds and the problem is logged. I never wanted a new rating feature to be able to block ingestion. Most existing data starts low, because most values have no evidence trail yet.",
+                ],
+            },
+            {
+                heading: "Proving the maths",
+                body: [
+                    "Roll-up correctness was a can't-break area, so I treated it as something to prove, not assume. The reference specification came with a pack of 92 test cases covering boundaries, unknown weights, reconciliation tolerances and shared parts. My calculator ran all of them and matched field by field, and it used exact decimals rather than floats: a spreadsheet using floats landed one level off on one boundary case, which is exactly the kind of disagreement I didn't want in production.",
+                    "On top of that I built a browser simulator with 16 cases and live toggles for source, evidence, review and weights, and a spreadsheet of worked examples. The check that mattered was cross-agreement: 18 worked examples where the production code, the spreadsheet and the simulator all gave the same number at every node. When two independent implementations agree with the hand-worked answer, a wrong answer has to be wrong in the same way three times.",
+                    "Finally, the full existing suite was compared before and after each change by failing-test id, so \"no regressions\" was a diff of two lists, not a feeling.",
+                ],
+            },
+            {
+                heading: "What broke in review",
+                body: [
+                    "Review found real problems, and I'd rather list them than pretend the first design was right:",
+                ],
+                list: [
+                    "A parent's rating came out wrong when all of its AI-estimated children had been reviewed: the roll-up read the review but not the new rating. Fixed and pinned by a test.",
+                    "An approved calculated value was stuck below the top level; an approver had checked it, so it earns 5. This deliberately deviated from the originally agreed ladder, so I flagged it back to the people who owned that ladder.",
+                    "A value with two weak properties was rated 1 (\"only estimates\") instead of 2. The strict two-check rule was too harsh at the low end; own rating became the weakest counted property, with a floor for mostly-estimated nodes.",
+                    "The first save of a legacy flat record silently dropped ratings from 3 to 2, because every existing item looked new to the review step. Fixed by matching saved items to their originals.",
+                    "Viewing a record and saving it disagreed on whether a document existed, so the same AI value read 1 on open and 4 after save. Fixed by deciding it one way, server-side, from the stored version.",
+                    "Re-rating the whole tree on every read wouldn't scale to large hierarchies. I moved to rate-on-write, read-stored, and shrank the stored result to a level, a reason code and a pointer: about 70% less per node.",
+                ],
+            },
+            {
+                heading: "How I ran it across the team",
+                body: [
+                    "This was a feature with a lot of open product questions, so most of the work was getting a design people could agree on before anyone built against it.",
+                    "I started from a design deck of a couple of dozen slides: the problem, the ladder, the roll-up with worked numbers, the storage model, the rollout and the scenarios still undecided. I shared it in advance and put the ten decisions that blocked the build on the last slide, each with a recommendation and a confidence, so the meeting was a set of yes/no calls rather than a walkthrough.",
+                    "I ran that meeting and left with all ten decisions frozen. Then I wrote them back into the deck, the concept note and the implementation plan, with the rule that no slide or note may contradict them. While the design was still moving I put a hard hold on code, so nobody built on something that was about to change.",
+                    "For the build I wrote a review packet instead of just opening a pull request: the defaults I'd chosen and where to change each in one place, a reading order for the diff, measured performance on real data, a ranked risk list, and a manual test kit of 13 synthetic cases that anyone could run and read. Reviewers could judge a decision rather than reverse-engineer one.",
+                    "I closed the loop with a demo to leadership, product and engineering. It went well, and it did its real job: it surfaced five questions the design hadn't settled. Should a person overwriting a document value rate higher than the document itself? How should a composition range or a bounded value such as \"greater than x\" be weighted? In what order should the evidence bar show its segments? When a record resolves to a shared library entry, does its rating recalculate? What can rate an item that has no composition at all? I wrote each one down with a recommendation and escalated the two that needed a product call.",
+                ],
+            },
+            {
+                heading: "Key decisions & tradeoffs",
+                list: [
+                    "Profile, not average → the roll-up carries the distribution of weight across ratings, so unbacked weight can't hide behind well-evidenced weight, at the cost of storing six numbers per node.",
+                    "Rules as data → the ladder, thresholds and tolerances live in a versioned profile, so changing a rule is a data change with a new version, not a code change.",
+                    "One rating per node → new properties extend the profile rather than adding a second rating, so queries and meaning stay simple.",
+                    "Rated once per shared node → memoised by id, with an effective-window table instead of rewriting every ancestor.",
+                    "Server owns the rating → the client reports intent, the server computes, and there is no second ladder in the UI to drift.",
+                    "Flag-gated, fail open → the feature can be switched off per environment, and a rating error can never block ingestion.",
+                    "Exact decimals → boundary cases agree across code, spreadsheet and simulator, at the cost of a little speed.",
+                ],
+            },
+            {
+                heading: "Outcome",
+                body: [
+                    "The feature was designed, built behind a flag, validated and demoed. The schema, the roll-up calculator and the origin rules were merged behind the flag, 10 design decisions were frozen with the team, and 18 worked examples agree across three independent implementations. It did not reach end users: in late December I paused it so I could take on a higher-priority platform reliability problem, with a short list of open decisions recorded for whoever picks it up.",
+                    "What I'd point to is the shape of the work: a model that is honest about gaps, a roll-up that can be proven rather than trusted, and a team that agreed on the hard calls before the code existed.",
+                ],
+            },
+        ],
+        stack: [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "Decimal arithmetic",
+            "Feature flags",
+            "React / TypeScript",
+        ],
+    },
 ];
+
+// Display order: AI → evaluation orchestration → identity → config → async migration → leadership-heavy design.
+const displayOrder = [
+    "idempotent-ai-batch-pipeline",
+    "incremental-workflow-orchestration",
+    "multi-tenant-auth-spine",
+    "tenant-aware-config-routing",
+    "sync-to-async-migration",
+    "confidence-rating-rollup",
+];
+
+export const caseStudies = displayOrder.map((slug) =>
+    allCaseStudies.find((caseStudy) => caseStudy.slug === slug),
+);
 
 export const getCaseStudy = (slug) =>
     caseStudies.find((caseStudy) => caseStudy.slug === slug);

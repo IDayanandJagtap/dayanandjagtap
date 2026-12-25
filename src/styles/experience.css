@@ -1,0 +1,208 @@
+@import url("root.css");
+
+.experience {
+    display: grid;
+    gap: 1.2rem;
+}
+
+.experience-roles {
+    display: grid;
+    gap: 1rem;
+}
+
+.experience-role,
+.experience-education {
+    display: grid;
+    gap: 1rem;
+    padding: 1.35rem;
+    border: 1px solid var(--borderColor);
+    border-radius: 24px;
+    background: var(--surfaceColor);
+    box-shadow: 0 20px 45px var(--shadowColor);
+    backdrop-filter: blur(16px);
+}
+
+.experience-role-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.8rem 1.5rem;
+}
+
+.experience-role h3,
+.experience-education h3 {
+    color: var(--textColor);
+    font-family: var(--font-heading), sans-serif;
+    letter-spacing: -0.03em;
+}
+
+.experience-location {
+    margin-top: 0.2rem;
+    color: var(--mutedColor);
+    font-size: 0.85rem;
+}
+
+/* Roles inside one company: newest on top, joined by a vertical line. */
+.experience-timeline {
+    display: grid;
+    gap: 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.experience-step {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    padding-left: 1.4rem;
+}
+
+.experience-step::before {
+    position: absolute;
+    top: 0.45rem;
+    left: 0;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--primaryColor);
+    content: "";
+}
+
+.experience-step:not(:last-child)::after {
+    position: absolute;
+    top: 1.2rem;
+    bottom: -1.2rem;
+    left: calc(0.3rem - 1px);
+    width: 2px;
+    background: var(--borderColor);
+    content: "";
+}
+
+.experience-step:not(:first-child)::before {
+    background: var(--mutedColor);
+}
+
+.experience-step-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.3rem 1rem;
+}
+
+.experience-step-header h4 {
+    color: var(--textColor);
+    font-family: var(--font-heading), sans-serif;
+    font-size: 1.05rem;
+}
+
+.experience-step-header span {
+    color: var(--mutedColor);
+    font-size: 0.85rem;
+}
+
+.experience-period {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    color: var(--mutedColor);
+    text-align: right;
+}
+
+.experience-period span,
+.experience-education span {
+    color: var(--mutedColor);
+}
+
+.experience-summary,
+.experience-bullets,
+.experience-stack {
+    color: var(--mutedColor);
+    line-height: 1.7;
+}
+
+.experience-bullets {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.experience-bullets li {
+    position: relative;
+    padding-left: 1.1rem;
+}
+
+.experience-bullets li::before {
+    position: absolute;
+    left: 0;
+    color: var(--primaryColor);
+    content: "•";
+    font-weight: 800;
+}
+
+.experience-stack strong {
+    margin-right: 0.6rem;
+    color: var(--textColor);
+}
+
+.experience-case-studies {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--borderColor);
+}
+
+.experience-case-studies h4 {
+    color: var(--textColor);
+    font-size: 0.9rem;
+}
+
+.experience-case-studies ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.experience-case-studies a {
+    display: inline-flex;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--tagBorderColor);
+    border-radius: 999px;
+    color: var(--textColor);
+    font-size: 0.82rem;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.experience-case-studies a:hover {
+    border-color: var(--primaryColor);
+    color: var(--primaryColor);
+}
+
+.experience-education p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.8rem;
+    color: var(--textColor);
+}
+
+@media screen and (min-width: 720px) {
+    .experience-role,
+    .experience-education {
+        padding: 1.65rem;
+    }
+
+    .experience-role-header {
+        align-items: center;
+    }
+}
+
+.experience-note {
+    color: var(--textColor);
+    font-weight: 600;
+}

@@ -149,7 +149,7 @@ const Contact = () => {
                         </Link>
                         <Link
                             href={
-                                "https://www.linkedin.com/in/dayanand-jagtap-485502281?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
+                                "https://www.linkedin.com/in/idayanandjagtap"
                             }
                             target="_blank"
                             className="c-link"

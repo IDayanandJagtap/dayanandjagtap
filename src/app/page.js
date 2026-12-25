@@ -3,6 +3,7 @@
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Execution from "@/components/Execution";
+import Experience from "@/components/Experience";
 import Footer from "@/components/Footer";
 import Home from "@/components/Home";
 import ProjectSection from "@/components/ProjectSection";
@@ -48,8 +49,9 @@ export default function Page() {
         <main className={`portfolio-page theme-${theme}`}>
             <Navbar updateTheme={updateTheme} theme={theme} />
             <Home />
-            <About theme={theme} />
+            <Experience />
             <ProjectSection />
+            <About theme={theme} />
             <Execution />
             <Contact />
             <Footer />

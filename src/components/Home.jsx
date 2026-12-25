@@ -7,10 +7,14 @@ import {
 } from "@/data/portfolioContent";
 
 export const Home = () => {
+    const currentStageIndex = ctoTrajectory.findIndex((item) => item.current);
+
     return (
         <section className="home section-shell" id="home">
             <div className="home-copy reveal-up">
-                <p className="eyebrow">Backend engineer · systems thinker</p>
+                <p className="eyebrow">
+                    Backend engineer at Viridium · systems thinker
+                </p>
                 <h1 className="hero-headline-delayed">{heroHeadline}</h1>
                 <p className="home-description">
                     I build through the full chain: customer, interface,
@@ -20,6 +24,9 @@ export const Home = () => {
                 <div className="home-actions flex">
                     <Link href={"#contact"} className="home-btn primary-btn">
                         Start a conversation
+                    </Link>
+                    <Link href="#case-studies" className="home-btn secondary-btn">
+                        Read the case studies
                     </Link>
                 </div>
                 <div className="hero-metrics">
@@ -36,34 +43,48 @@ export const Home = () => {
                 <div className="cto-trajectory">
                     <div className="trajectory-header">
                         <span>Journey</span>
-                        <p>The path to CTO thinking.</p>
+                        <p>How my scope has grown, and where it&apos;s heading.</p>
                         <p className="journey-subtitle">Not behind the titles but building the capacity to handle complexity.</p>
                     </div>
                     <div className="trajectory-timeline">
-                        {ctoTrajectory.map((item, index) => (
-                            <div
-                                key={item.stage}
-                                className={`trajectory-step ${ctoTrajectory.length - index > 3 ? "upcoming" : ctoTrajectory.length - index === 3 ? "current" : "completed"}`}
-                            >
-                                <div className="step-indicator">
-                                    <span className="step-number">
-                                        {ctoTrajectory.length - index}
-                                    </span>
+                        {/* Data is chronological; render newest stage on top (5 → 1). */}
+                        {[...ctoTrajectory].reverse().map((item, reverseIndex) => {
+                            const index = ctoTrajectory.length - 1 - reverseIndex;
+                            const status = item.current
+                                ? "current"
+                                : index > currentStageIndex
+                                  ? "upcoming"
+                                  : "completed";
+
+                            return (
+                                <div
+                                    key={item.stage}
+                                    className={`trajectory-step ${status}`}
+                                >
+                                    <div className="step-indicator">
+                                        <span className="step-number">
+                                            {index + 1}
+                                        </span>
+                                    </div>
+                                    <div className="step-content">
+                                        <h4>{item.stage}</h4>
+                                        <p className="step-description">
+                                            {item.description}
+                                        </p>
+                                        {item.highlights?.length > 0 && (
+                                            <ul className="step-points">
+                                                {item.highlights.map((point) => (
+                                                    <li key={`${item.stage}-${point}`}>
+                                                        {point}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                        <p className="step-years">{item.years}</p>
+                                    </div>
                                 </div>
-                                <div className="step-content">
-                                    <h4>{item.stage}</h4>
-                                    <p className="step-description">{item.description}</p>
-                                    {item.highlights?.length > 0 && (
-                                        <ul className="step-points">
-                                            {item.highlights.map((point) => (
-                                                <li key={`${item.stage}-${point}`}>{point}</li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                    <p className="step-years">{item.years}</p>
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             </aside>
