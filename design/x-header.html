@@ -2,7 +2,7 @@
 <!--
   X (Twitter) header, 1500 × 500. Not served by the site (lives outside public/).
   Render:  chrome --headless=new --screenshot=x-header.png --window-size=1500,500 --hide-scrollbars x-header.html
-  Safe zones: the avatar covers roughly the bottom-left 380 × 200 px on desktop; mobile trims ~60 px top and bottom.
+  Safe zones: X crops ~125 px off each side in narrower layouts (keep content 150 px in), the avatar covers the bottom-left, mobile trims ~60 px top and bottom.
 -->
 <html lang="en">
 <head>
@@ -41,7 +41,7 @@
     }
 
     /* queue lanes: jobs claimed (orange), skipped because locked (outlined), waiting (muted) */
-    .lanes { position: absolute; left: 70px; top: 78px; display: grid; gap: 14px; }
+    .lanes { position: absolute; left: 160px; top: 96px; display: grid; gap: 14px; }
     .lane { display: flex; gap: 10px; align-items: center; }
     .lane .label {
         width: 58px; font: 500 13px "JetBrains Mono", monospace; color: var(--muted);
@@ -52,14 +52,14 @@
     .job.done { background: rgba(245, 239, 230, 0.28); }
 
     .copy {
-        position: absolute; right: 90px; top: 78px; width: 860px; text-align: right;
+        position: absolute; right: 160px; top: 78px; width: 820px; text-align: right;
     }
     .eyebrow {
         font: 700 15px "JetBrains Mono", monospace; letter-spacing: 0.22em;
         color: var(--orange); text-transform: uppercase; margin-bottom: 18px;
     }
     h1 {
-        font: 800 68px/1.04 "Outfit", sans-serif; letter-spacing: -0.03em;
+        font: 800 64px/1.04 "Outfit", sans-serif; letter-spacing: -0.03em;
     }
     h1 span { color: var(--orange); }
     .code {
@@ -72,7 +72,7 @@
         margin-top: 18px; font-size: 20px; color: var(--muted);
     }
     .sig {
-        position: absolute; right: 90px; bottom: 76px;
+        position: absolute; right: 160px; bottom: 76px;
         font: 600 18px "Outfit", sans-serif; color: var(--muted); letter-spacing: 0.01em;
     }
     .sig strong { color: var(--text); }
