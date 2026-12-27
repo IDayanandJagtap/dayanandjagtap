@@ -28,6 +28,7 @@
     ul { margin: 1px 0 0 14px; }
     li { margin: 1px 0; }
     .skills p { margin: 1px 0; }
+    .tech { margin: 1px 0 0 14px; font-size: 9pt; color: #333; }
 </style>
 </head>
 <body>
@@ -43,32 +44,33 @@
     <h2>Professional Summary</h2>
     <p>
         Software Engineer with 2.5+ years building backend and cloud systems for an AI platform in Python, FastAPI,
-        PostgreSQL and Microsoft Azure. Early engineer who took work directly from the CTO and grew into owning the
+        PostgreSQL and Microsoft Azure. Early engineer reporting directly to the CTO and grew into owning the
         backend: led a sync-to-async migration that cut p95 API latency by 92%, designed LLM pipelines and distributed
         evaluation workflows, ran Azure infrastructure, owned application security, and led a team of three engineers.
-        632 merged pull requests and about 700 code reviews.
     </p>
 
     <h2>Work Experience</h2>
-    <div class="line"><span class="org">Viridium (AI platform for product compliance)</span><span>Pune, India</span></div>
+    <div class="line"><span class="org">Viridium AI (AI-powered compliance platform for the manufacturing industry)</span><span>Pune, India</span></div>
 
     <div class="line job"><span>Software Engineer</span><span>Nov 2024 – Present</span></div>
     <ul>
-        <li>Led the migration of a production Flask service to fully asynchronous FastAPI (asyncio) using the strangler-fig pattern, plus PostgreSQL query and data-model optimization: p95 latency reduced 92% (105 s to 8 s), p99 reduced 73% (150 s to 41 s), largest hierarchy load reduced 95% (120 s to under 6 s).</li>
-        <li>Designed and built a two-stage LLM pipeline with LangGraph: one agent infers product composition, a second screens it against regulatory lists in parallel; content-hash caching makes reruns idempotent so each item's LLM cost is paid once.</li>
-        <li>Own the distributed evaluation engine that rolls compliance results up multi-level product hierarchies. Diagnosed a message redelivery loop consuming 75% of worker time and designed v2: transactional invalidation, lock-free dispatcher, CI-gated concurrency tests, feature-flag rollout with a v1-vs-v2 diff harness.</li>
-        <li>Diagnosed database connection-pool starvation from telemetry (Azure Application Insights, KQL): of 977 worker-hours, 946 were spent waiting for a connection and 25 running SQL; 29,000 pool timeouts per week. Drove session-per-unit-of-work instead of adding a message broker.</li>
-        <li>Built Microsoft Entra ID single sign-on (OAuth 2.0 / OpenID Connect) alongside Keycloak, with role-based access control and tenant isolation: per-customer PostgreSQL databases, storage and Azure Key Vault behind shared services.</li>
-        <li>Ran Azure infrastructure on my own until a dedicated team took over: passwordless service-to-service authentication with Managed Identity and Azure AD tokens, Private Endpoints, network troubleshooting, AKS and App Service deployments, CI/CD on self-hosted GitHub Actions runners. Deployed the platform into a customer's Azure tenant.</li>
-        <li>Owned the application security program before penetration testing across Python, Java and React codebases: IAST (Contrast Security), static code scanning, SQL injection and CSRF fixes, CSP and security headers, path traversal and input validation (OWASP Top 10), Java 11 to 17 upgrade; resolved 76 of 78 Dependabot alerts.</li>
-        <li>Led a team of three engineers through a customer delivery: monthly planning, interface design and code review (about 700 reviews). Own the platform scaling roadmap from 5,000 to 100,000+ products.</li>
+        <li>Led the migration of a production <b>Flask</b> service to fully asynchronous <b>FastAPI</b> (asyncio) using the strangler-fig pattern, plus <b>PostgreSQL</b> query and data-model optimization: <b>p95 latency reduced 92%</b> (105 s to 8 s), <b>p99 reduced 73%</b> (150 s to 41 s), largest hierarchy load <b>reduced 95%</b> (120 s to under 6 s).</li>
+        <li>Designed and built a two-stage <b>LLM pipeline</b> with <b>LangGraph</b> (multi-agent AI workflow): one agent infers product composition, a second screens it against regulatory lists in parallel; content-hash caching makes reruns idempotent so each item's LLM cost is paid once.</li>
+        <li>Own the <b>distributed evaluation engine</b> that rolls compliance results up multi-level product hierarchies. Diagnosed a message redelivery loop consuming <b>75% of worker time</b> and designed v2: transactional invalidation, lock-free dispatcher, CI-gated concurrency tests, feature-flag rollout with a v1-vs-v2 diff harness.</li>
+        <li>Diagnosed database <b>connection-pool starvation</b> from telemetry (<b>Azure Application Insights, KQL</b>): of 977 worker-hours, <b>946 were spent waiting</b> for a connection and 25 running SQL; 29,000 pool timeouts per week. Drove session-per-unit-of-work instead of adding a message broker.</li>
+        <li>Built <b>Microsoft Entra ID single sign-on</b> (<b>OAuth 2.0 / OpenID Connect</b>) alongside Keycloak, with <b>RBAC (Role-Based Access Control)</b> and <b>tenant isolation</b>: per-customer PostgreSQL databases, storage and Azure Key Vault behind shared services.</li>
+        <li>Ran <b>Azure infrastructure</b> on my own until a dedicated team took over: passwordless service-to-service authentication with <b>Managed Identity</b> and Azure AD tokens, <b>Private Endpoints</b>, network troubleshooting, AKS and App Service deployments, <b>CI/CD</b> on self-hosted <b>GitHub Actions</b> runners. Deployed the platform into a customer's Azure tenant.</li>
+        <li>Owned the <b>application security</b> program before <b>penetration testing</b> across Python, Java and React codebases: IAST (Contrast Security), static code scanning, SQL injection and CSRF fixes, CSP and security headers, path traversal and input validation (<b>OWASP Top 10</b>), Java 11 to 17 upgrade; resolved <b>76 of 78 Dependabot alerts</b>.</li>
+        <li><b>Led a team of three engineers</b> through a customer delivery: monthly planning, interface design and <b>code reviews</b>. Own the platform scaling roadmap from <b>5,000 to 100,000+ products</b>.</li>
     </ul>
+    <p class="tech"><i><b>Tech:</b> Python, FastAPI, asyncio, PostgreSQL, SQLAlchemy, Alembic, LangGraph, Redis, Azure (AKS, App Service, Service Bus, Key Vault, Entra ID), GitHub Actions, Java, React</i></p>
 
     <div class="line job"><span>Software Engineering Intern</span><span>May 2024 – Oct 2024</span></div>
     <ul>
         <li>Designed a document-collection web scraper and built it with three other interns; added verification, skip and retry logic, and moved it to asynchronous background processing.</li>
         <li>Built the React UI for an async-first document analysis system and helped design its backend triggers. Offered a full-time role after 5 months based on performance.</li>
     </ul>
+    <p class="tech"><i><b>Tech:</b> Python, asyncio, React, TypeScript, PostgreSQL</i></p>
 
     <h2>Skills</h2>
     <div class="skills">
