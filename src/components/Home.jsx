@@ -13,7 +13,7 @@ export const Home = () => {
         <section className="home section-shell" id="home">
             <div className="home-copy reveal-up">
                 <p className="eyebrow">
-                    Backend engineer at Viridium · systems thinker
+                    Software engineer at Viridium · systems thinker
                 </p>
                 <h1 className="hero-headline-delayed">{heroHeadline}</h1>
                 <p className="home-description">
@@ -28,6 +28,14 @@ export const Home = () => {
                     <Link href="#case-studies" className="home-btn secondary-btn">
                         Read the case studies
                     </Link>
+                    <a
+                        href="/Dayanand-Jagtap-Resume.pdf"
+                        className="home-btn secondary-btn"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Resume (PDF)
+                    </a>
                 </div>
                 <div className="hero-metrics">
                     {heroMetrics.map((metric) => (

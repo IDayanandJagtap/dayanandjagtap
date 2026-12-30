@@ -26,7 +26,7 @@ const Experience = () => {
                 <h2>Work behind the systems.</h2>
                 <p>
                     Production backend work, from system design and delivery
-                    planning to reliable multi-tenant workflows.
+                    planning to reliable data workflows.
                 </p>
             </header>
 

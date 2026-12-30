@@ -133,7 +133,7 @@ const Contact = () => {
                     <div className="contact-note">
                         <h3>Signals I keep active</h3>
                         <p>
-                            I am usually around backend engineering, cloud
+                            I am usually around platform engineering, cloud
                             architecture, data flows, and security-minded
                             systems work.
                         </p>
